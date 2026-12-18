@@ -1,0 +1,73 @@
+{
+  "name": "nsa-od",
+  "version": "0.1.0",
+  "description": "Negative selection algorithms for anomaly detection in JavaScript and TypeScript, with a scikit-learn / PyOD-style API.",
+  "keywords": [
+    "anomaly detection",
+    "artificial immune system",
+    "negative selection",
+    "novelty detection",
+    "one-class classification",
+    "outlier detection",
+    "v-detector",
+    "machine learning"
+  ],
+  "license": "BSD-2-Clause",
+  "author": "Kishor Datta Gupta",
+  "homepage": "https://github.com/kishordgupta/nsa-od-js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kishordgupta/nsa-od-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kishordgupta/nsa-od-js/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "docs": "typedoc",
+    "prepublishOnly": "npm run build",
+    "demo": "npm run build && node scripts/demo.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^22.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "tsup": "^9.0.0",
+    "typedoc": "^0.28.20",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

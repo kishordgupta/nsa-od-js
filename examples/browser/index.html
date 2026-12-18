@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>nsa-od: negative selection in the browser</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: #f7f7f5;
+        --surface: #ffffff;
+        --ink: #1c1c1a;
+        --muted: #62625c;
+        --line: #d9d9d3;
+        --accent: #1f5fbf;
+        --self: #1c1c1a;
+        --nonself: 214 96 48;
+        --detector: #1f5fbf;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #161615;
+          --surface: #1f1f1d;
+          --ink: #ecece6;
+          --muted: #a3a39b;
+          --line: #3a3a36;
+          --accent: #7fb0ff;
+          --self: #ecece6;
+          --nonself: 235 130 80;
+          --detector: #7fb0ff;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 24px 20px 40px;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 4px;
+      }
+      p.lead {
+        margin: 0 0 20px;
+        color: var(--muted);
+        max-width: 70ch;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 20px;
+        align-items: start;
+      }
+      @media (max-width: 760px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 6px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin: 12px 0 4px;
+      }
+      label:first-child {
+        margin-top: 0;
+      }
+      select,
+      input[type="number"] {
+        width: 100%;
+        padding: 7px 8px;
+        font: inherit;
+        color: inherit;
+        background: var(--page);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 12px 0 0;
+        font-size: 14px;
+        color: var(--ink);
+      }
+      button {
+        width: 100%;
+        margin-top: 16px;
+        padding: 9px;
+        font: inherit;
+        font-weight: 600;
+        color: #fff;
+        background: #1f5fbf;
+        border: 0;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 12px;
+        margin: 16px 0 0;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+      dt {
+        color: var(--muted);
+      }
+      dd {
+        margin: 0;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .swatch {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        background: rgb(var(--nonself) / 0.45);
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--self);
+      }
+      .ring {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 1.5px solid var(--detector);
+      }
+      #summary {
+        margin: 12px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      #error {
+        margin: 12px 0 0;
+        font-size: 13px;
+        color: #c0392b;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Negative selection in the browser</h1>
+      <p class="lead">
+        A detector is trained on normal ("self") samples only. It then flags the shaded region as
+        abnormal. Everything runs in this page with <code>nsa-od</code>; no data leaves it.
+      </p>
+      <div class="layout">
+        <div class="panel">
+          <canvas
+            id="plot"
+            width="720"
+            height="720"
+            role="img"
+            aria-label="Detector coverage"
+          ></canvas>
+          <div class="legend">
+            <span><i class="dot"></i>normal training sample</span>
+            <span><i class="swatch"></i>flagged as abnormal</span>
+            <span id="ring-legend"><i class="ring"></i>detector</span>
+          </div>
+        </div>
+        <form class="panel" id="controls">
+          <label for="model">Detector</label>
+          <select id="model"></select>
+          <p id="summary"></p>
+          <label for="data">Normal data</label>
+          <select id="data">
+            <option value="moons">Two moons</option>
+            <option value="clusters">Two clusters</option>
+            <option value="ring">Ring</option>
+          </select>
+          <div class="row">
+            <div>
+              <label for="detectors">Detectors (max)</label>
+              <input id="detectors" type="number" min="1" max="2000" value="128" />
+            </div>
+            <div>
+              <label for="seed">Seed</label>
+              <input id="seed" type="number" min="0" max="99999" value="0" />
+            </div>
+          </div>
+          <label for="rule">Flag a point when</label>
+          <select id="rule">
+            <option value="predict">predict says so (threshold)</option>
+            <option value="native">any detector matches (isNonself)</option>
+          </select>
+          <label class="check"
+            ><input id="rings" type="checkbox" checked /> Draw the detectors</label
+          >
+          <button type="submit">Fit</button>
+          <p id="error" role="alert"></p>
+          <dl>
+            <dt>Detectors kept</dt>
+            <dd id="count">–</dd>
+            <dt>Time to fit</dt>
+            <dd id="time">–</dd>
+            <dt>New normal data flagged</dt>
+            <dd id="alarms">–</dd>
+            <dt>Abnormal space covered</dt>
+            <dd id="coverage">–</dd>
+          </dl>
+        </form>
+      </div>
+    </main>
+    <script type="module">
+      import * as nsa from "./nsa-od.js";
+
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("plot");
+      const context = canvas.getContext("2d");
+      const VIEW = 2.6; // The plot shows [-VIEW, VIEW] on both axes.
+      const GRID = 180; // 720 / 180: every cell is 4 x 4 canvas pixels.
+
+      // Detectors by family.
+      const families = new Map();
+      for (const name of nsa.modelNames()) {
+        const family = nsa.MODEL_INFO[name].family;
+        if (!families.has(family)) families.set(family, []);
+        families.get(family).push(name);
+      }
+      for (const [family, names] of families) {
+        const group = document.createElement("optgroup");
+        group.label = family;
+        for (const name of names) group.append(new Option(name, name, false, name === "VDetector"));
+        $("model").append(group);
+      }
+
+      /** Normal samples, centered and sized to fit the plot. */
+      function normalData(kind, n, seed) {
+        const rng = new nsa.RandomState(seed);
+        if (kind === "moons") {
+          const points = nsa.makeMoons(n, { noise: 0.08, randomState: rng });
+          for (let i = 0; i < n; i++) {
+            points.set(i, 0, (points.get(i, 0) - 0.5) * 1.3);
+            points.set(i, 1, (points.get(i, 1) - 0.25) * 1.3);
+          }
+          return points;
+        }
+        const points = new nsa.Matrix(n, 2);
+        for (let i = 0; i < n; i++) {
+          if (kind === "clusters") {
+            const center = rng.randint(2) === 0 ? -1 : 1;
+            points.setRow(i, [center + rng.normal(0, 0.3), center + rng.normal(0, 0.3)]);
+          } else {
+            const angle = rng.uniform(0, 2 * Math.PI);
+            const radius = 1.3 + rng.normal(0, 0.08);
+            points.setRow(i, [radius * Math.cos(angle), radius * Math.sin(angle)]);
+          }
+        }
+        return points;
+      }
+
+      const toPixel = (value) => ((value + VIEW) / (2 * VIEW)) * canvas.width;
+      const css = (name) =>
+        getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+      function draw(model, train, rule, rings) {
+        // Shade every grid cell that the chosen rule flags.
+        const cells = [];
+        for (let row = 0; row < GRID; row++) {
+          for (let column = 0; column < GRID; column++) {
+            cells.push([
+              -VIEW + ((column + 0.5) / GRID) * 2 * VIEW,
+              VIEW - ((row + 0.5) / GRID) * 2 * VIEW,
+            ]);
+          }
+        }
+        const flagged = rule === "native" ? model.isNonself(cells) : model.predict(cells);
+        context.fillStyle = css("--surface");
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.fillStyle = `rgb(${css("--nonself")} / 0.45)`;
+        const size = canvas.width / GRID;
+        for (let i = 0; i < cells.length; i++) {
+          if (flagged[i]) {
+            context.fillRect(
+              (i % GRID) * size,
+              Math.floor(i / GRID) * size,
+              size + 0.5,
+              size + 0.5,
+            );
+          }
+        }
+        // Spherical detectors live in scaled space, so they are ellipses here.
+        const spheres =
+          rings && model.detectorRadii && model.nFeaturesIn === 2 && model.detectors.cols === 2;
+        $("ring-legend").style.display = spheres ? "" : "none";
+        if (spheres) {
+          context.strokeStyle = css("--detector");
+          context.lineWidth = 1.2;
+          const { scale, min } = model.scaler;
+          for (let j = 0; j < model.detectors.rows; j++) {
+            const x = (model.detectors.get(j, 0) - min[0]) / scale[0];
+            const y = (model.detectors.get(j, 1) - min[1]) / scale[1];
+            const radius = model.detectorRadii[j];
+            context.beginPath();
+            context.ellipse(
+              toPixel(x),
+              canvas.height - toPixel(y),
+              ((radius / scale[0]) * canvas.width) / (2 * VIEW),
+              ((radius / scale[1]) * canvas.height) / (2 * VIEW),
+              0,
+              0,
+              2 * Math.PI,
+            );
+            context.stroke();
+          }
+        }
+        context.fillStyle = css("--self");
+        for (let i = 0; i < train.rows; i++) {
+          context.beginPath();
+          context.arc(
+            toPixel(train.get(i, 0)),
+            canvas.height - toPixel(train.get(i, 1)),
+            2.6,
+            0,
+            2 * Math.PI,
+          );
+          context.fill();
+        }
+      }
+
+      function fit() {
+        const name = $("model").value;
+        const kind = $("data").value;
+        const seed = Number($("seed").value) || 0;
+        const rule = $("rule").value;
+        const info = nsa.MODEL_INFO[name];
+        $("summary").textContent = `${info.summary}.`;
+        $("error").textContent = "";
+        const train = normalData(kind, 300, seed);
+        const fresh = normalData(kind, 1000, seed + 1000);
+        try {
+          const model = nsa.buildModel(name, {
+            nDetectors: Math.max(1, Number($("detectors").value) || 128),
+            randomState: seed,
+          });
+          const start = performance.now();
+          model.fit(train);
+          const elapsed = performance.now() - start;
+          const flags =
+            rule === "native" ? model.isNonself(fresh) : Array.from(model.predict(fresh));
+          draw(model, train, rule, $("rings").checked);
+          $("count").textContent = model.detectorCount ?? "n/a";
+          $("time").textContent = `${elapsed.toFixed(0)} ms`;
+          $("alarms").textContent =
+            `${((100 * flags.filter(Boolean).length) / flags.length).toFixed(1)}%`;
+          $("coverage").textContent = `${(100 * nsa.estimateCoverage(model, 4096, 0)).toFixed(0)}%`;
+        } catch (error) {
+          $("error").textContent = error.message;
+          for (const id of ["count", "time", "alarms", "coverage"]) $(id).textContent = "–";
+        }
+      }
+
+      $("controls").addEventListener("submit", (event) => {
+        event.preventDefault();
+        fit();
+      });
+      for (const id of ["model", "data", "rule", "rings"]) $(id).addEventListener("change", fit);
+      matchMedia("(prefers-color-scheme: dark)").addEventListener("change", fit);
+      fit();
+    </script>
+  </body>
+</html>

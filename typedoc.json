@@ -1,0 +1,31 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/index.ts"],
+  "out": "docs/api",
+  "name": "nsa-od",
+  "includeVersion": true,
+  "readme": "README.md",
+  "projectDocuments": [
+    "docs/algorithms.md",
+    "docs/thresholds.md",
+    "docs/saving.md",
+    "docs/extending.md",
+    "docs/python.md"
+  ],
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "categorizeByGroup": false,
+  "sort": ["kind", "alphabetical"],
+  "navigationLinks": {
+    "GitHub": "https://github.com/kishordgupta/nsa-od-js",
+    "npm": "https://www.npmjs.com/package/nsa-od",
+    "Python package": "https://kishordgupta.github.io/nsa-test-lab/"
+  },
+  "treatWarningsAsErrors": true,
+  "validation": {
+    "notExported": true,
+    "invalidLink": true,
+    "notDocumented": false
+  },
+  "highlightLanguages": ["bash", "bibtex", "html", "javascript", "json", "python", "typescript"]
+}

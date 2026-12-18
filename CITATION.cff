@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: If you use this software, please cite the review it is based on.
+title: nsa-od (JavaScript)
+version: 0.1.0
+license: BSD-2-Clause
+repository-code: https://github.com/kishordgupta/nsa-od-js
+authors:
+  - family-names: Gupta
+    given-names: Kishor Datta
+preferred-citation:
+  type: article
+  title: "Negative Selection Algorithm Research and Applications in the Last Decade: A Review"
+  authors:
+    - family-names: Gupta
+      given-names: Kishor Datta
+    - family-names: Dasgupta
+      given-names: Dipankar
+  journal: IEEE Transactions on Artificial Intelligence
+  volume: 3
+  issue: 2
+  start: 110
+  end: 128
+  year: 2022
+  doi: 10.1109/TAI.2021.3114661

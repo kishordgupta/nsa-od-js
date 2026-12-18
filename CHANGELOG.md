@@ -1,0 +1,29 @@
+# Changelog
+
+This project follows [Semantic Versioning](https://semver.org).
+
+## 0.1.0 (unreleased)
+
+First release. A TypeScript port of version 1.1.0 of the Python package
+[`nsa-od`](https://github.com/kishordgupta/nsa-test-lab).
+
+### Added
+
+- All 43 negative selection detectors of the Python package, with the same
+  options, defaults and scores.
+- The estimator interface: `fit`, `decisionFunction`, `predict`,
+  `predictProba`, `predictConfidence`, `fitPredict`, `isNonself`, and
+  `partialFit` on the online detectors.
+- `calibrationFolds`, so that `predict` flags about a `contamination` share of
+  new normal data.
+- `toJSON` and `loadModel` to save and load fitted detectors.
+- `buildModel`, `modelInfo` and `modelNames` to pick a detector by name.
+- `generateData`, `makeMoons`, `rocAuc`, `averagePrecision` and `evaluate`.
+- `RandomState`, a seeded generator that gives the same stream as NumPy's.
+- Type declarations, an ES module build and a CommonJS build. No runtime
+  dependencies.
+
+### Not ported
+
+- The Tk desktop app and its CSV loader.
+- The benchmark command, which compares with PyOD's detectors.
