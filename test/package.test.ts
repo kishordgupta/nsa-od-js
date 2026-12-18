@@ -5,7 +5,8 @@ import * as nsa from "../src/index.js";
 import { maxDifference } from "./helpers.js";
 
 const root = new URL("../", import.meta.url);
-const read = (path: string): string => readFileSync(new URL(path, root), "utf8");
+const read = (path: string): string =>
+  readFileSync(new URL(path, root), "utf8").replaceAll("\r\n", "\n");
 
 test("the registry is complete", () => {
   const exported = Object.entries(nsa)

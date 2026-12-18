@@ -18,7 +18,7 @@ const files = [
 ];
 
 test.each(files)("examples in %s", (file) => {
-  const text = readFileSync(new URL(file, root), "utf8");
+  const text = readFileSync(new URL(file, root), "utf8").replaceAll("\r\n", "\n");
   const blocks = [...text.matchAll(/```(\w+)\n([\s\S]*?)```/g)].map((match) => ({
     language: match[1]!,
     body: match[2]!,
@@ -30,6 +30,8 @@ test.each(files)("examples in %s", (file) => {
     code += block.body.replace(/^import \{[^}]*\} from "nsa-od";\n/gm, "") + "\n";
     if (blocks[i + 1]?.language === "text") expected += blocks[i + 1]!.body;
   });
+  // These pages have examples; an empty result would mean none was found.
+  if (file === "README.md" || file === "docs/thresholds.md") expect(code).not.toBe("");
   if (code === "") return;
   expect(code).not.toMatch(/^import /m);
   const printed: string[] = [];

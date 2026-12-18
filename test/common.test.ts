@@ -23,7 +23,10 @@ function make(name: string, params: Record<string, unknown> = {}): BaseNSA {
 const sources = new Map<string, string>();
 for (const folder of ["../src/models/", "../src/base/"]) {
   for (const file of readdirSync(new URL(folder, import.meta.url))) {
-    sources.set(folder + file, readFileSync(new URL(folder + file, import.meta.url), "utf8"));
+    sources.set(
+      folder + file,
+      readFileSync(new URL(folder + file, import.meta.url), "utf8").replaceAll("\r\n", "\n"),
+    );
   }
 }
 
