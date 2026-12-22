@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-22)
 
 First release. A TypeScript port of version 1.1.0 of the Python package
 [`nsa-od`](https://github.com/kishordgupta/nsa-test-lab).

@@ -1,8 +1,16 @@
 # Publishes to npm when a GitHub release is published.
-# One-time setup: on https://www.npmjs.com, open the package settings of
-# "nsa-od" (or "Trusted Publisher" when creating it) and add this repository
-# with the workflow "publish.yml" and the environment "npm". No token is
-# stored: npm trusts the identity of this workflow (OpenID Connect).
+#
+# No token is stored: npm trusts the identity of this workflow (OpenID
+# Connect, "trusted publishing"). npm can only set this up for a package
+# that already exists, so the first version is published by hand:
+#
+#   npm login
+#   npm publish --access public
+#
+# Then, once: on https://www.npmjs.com open the package "nsa-od" >
+# Settings > Trusted publishing, choose GitHub Actions and enter the user
+# "kishordgupta", the repository "nsa-od-js", the workflow "publish.yml" and
+# the environment "npm". Under "Allowed actions", allow "npm publish".
 name: publish
 
 on:
@@ -39,4 +47,11 @@ jobs:
       - run: npm run build
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install --global npm@latest
-      - run: npm publish --access public
+      - name: Publish, unless this version is already on npm
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if npm view "nsa-od@$version" version > /dev/null 2>&1; then
+            echo "nsa-od@$version is already on npm; nothing to publish."
+          else
+            npm publish --access public
+          fi

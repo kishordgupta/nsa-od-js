@@ -53,4 +53,4 @@ Describe every option in the options interface of the detector, with a `@default
 2. Merge to `main` and wait for the checks.
 3. Publish a GitHub release tagged `vX.Y.Z`. The `publish` workflow checks the tag, runs the tests, builds the package and uploads it to npm.
 
-Before the first release, set up the trusted publisher described at the top of `.github/workflows/publish.yml`.
+The workflow needs the trusted publisher described at the top of `.github/workflows/publish.yml`. It skips publishing when the version is already on npm.
