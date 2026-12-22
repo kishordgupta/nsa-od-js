@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## 0.1.1 (2026-12-22)
+
+No changes to the library. This is the first version published by the
+release workflow, so it carries npm's provenance statement, which links the
+package to the commit and workflow that built it.
+
 ## 0.1.0 (2026-12-22)
 
 First release. A TypeScript port of version 1.1.0 of the Python package
