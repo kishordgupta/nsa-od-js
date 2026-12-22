@@ -1,4 +1,5 @@
-// Copies the built library next to the browser demo and serves it.
+// Serves the browser demo with the local build of the library in place of
+// the published package that the page normally loads from npm.
 // Usage: npm run demo
 import { copyFileSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -15,7 +16,11 @@ createServer((request, response) => {
     return;
   }
   try {
-    const body = readFileSync(new URL(path, folder));
+    let body = readFileSync(new URL(path, folder));
+    // The page loads the library from npm; here it gets the local build.
+    if (path === "index.html") {
+      body = body.toString().replace(/"https:\/\/unpkg\.com\/nsa-od[^"]*"/, '"./nsa-od.js"');
+    }
     const type = types[path.slice(path.lastIndexOf("."))] ?? "application/octet-stream";
     response.writeHead(200, { "content-type": `${type}; charset=utf-8` }).end(body);
   } catch {

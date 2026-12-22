@@ -57,6 +57,14 @@
         color: var(--muted);
         max-width: 70ch;
       }
+      p.foot {
+        margin: 20px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      p.foot a {
+        color: var(--accent);
+      }
       .layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 300px;
@@ -254,11 +262,27 @@
           </dl>
         </form>
       </div>
+      <p class="foot">
+        Running <span id="source">nsa-od</span>, loaded from
+        <a href="https://www.npmjs.com/package/nsa-od">npm</a>.
+        <a href="https://kishordgupta.github.io/nsa-od-js/">Documentation</a> ·
+        <a href="https://github.com/kishordgupta/nsa-od-js">Source</a>
+      </p>
     </main>
     <script type="module">
-      import * as nsa from "./nsa-od.js";
+      // The library comes from npm, through the unpkg CDN: always the latest
+      // published version. `npm run demo` serves the local build instead.
+      const SOURCE = "https://unpkg.com/nsa-od/dist/index.js";
 
       const $ = (id) => document.getElementById(id);
+      let nsa;
+      try {
+        nsa = await import(SOURCE);
+        $("source").textContent = `nsa-od ${nsa.VERSION}`;
+      } catch (error) {
+        $("error").textContent = `The library could not be loaded from ${SOURCE}: ${error.message}`;
+        throw error;
+      }
       const canvas = $("plot");
       const context = canvas.getContext("2d");
       const VIEW = 2.6; // The plot shows [-VIEW, VIEW] on both axes.

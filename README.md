@@ -95,7 +95,7 @@ const restored = loadModel(text); // same class, same scores
 </script>
 ```
 
-The [demo page](https://kishordgupta.github.io/nsa-od-js/demo/) draws what each detector flags. `npm run demo` serves it from a checkout.
+The [demo page](https://kishordgupta.github.io/nsa-od-js/demo/) draws what each detector flags, using the package from npm. `npm run demo` serves it from a checkout with the local build.
 
 ## Which detector?
 
