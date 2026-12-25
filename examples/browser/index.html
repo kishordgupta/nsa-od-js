@@ -4,146 +4,267 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>nsa-od: negative selection in the browser</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Baskervville:ital@1&family=Poppins:wght@400;500;600;700&display=swap"
+    />
     <style>
+      /* Colours, typefaces and square corners follow the look of cau.edu. */
       :root {
-        color-scheme: light dark;
-        --page: #f7f7f5;
-        --surface: #ffffff;
-        --ink: #1c1c1a;
-        --muted: #62625c;
-        --line: #d9d9d3;
-        --accent: #1f5fbf;
-        --self: #1c1c1a;
-        --nonself: 214 96 48;
-        --detector: #1f5fbf;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --page: #161615;
-          --surface: #1f1f1d;
-          --ink: #ecece6;
-          --muted: #a3a39b;
-          --line: #3a3a36;
-          --accent: #7fb0ff;
-          --self: #ecece6;
-          --nonself: 235 130 80;
-          --detector: #7fb0ff;
-        }
+        color-scheme: light;
+        --red: #b40a0a;
+        --red-dark: #5d0816;
+        --black: #000;
+        --gray: #333f48;
+        --gold: #f3c12c;
+        --white: #fff;
+        --tint: #f1f0ef;
+        --line: #c9c3c1;
+        --line-soft: #e3e1e0;
+        --muted: #555;
+        --blue: #0030be;
+        --sans: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --serif: "Baskervville", Georgia, "Times New Roman", serif;
+        --nonself: 180 10 10;
       }
       * {
         box-sizing: border-box;
       }
       body {
         margin: 0;
-        background: var(--page);
-        color: var(--ink);
-        font:
-          15px/1.5 system-ui,
-          -apple-system,
-          "Segoe UI",
-          sans-serif;
+        background: var(--white);
+        color: var(--black);
+        font: 15px/1.6 var(--sans);
       }
-      main {
-        max-width: 1040px;
+      a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .wrap {
+        max-width: 1120px;
         margin: 0 auto;
-        padding: 24px 20px 40px;
+        padding: 0 24px;
+      }
+      .site-header {
+        background: var(--black);
+        color: var(--white);
+        border-bottom: 1px solid rgb(255 255 255 / 0.35);
+      }
+      .site-header .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px 24px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+      }
+      .site-header nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 22px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .site-header nav a {
+        text-decoration: none;
+        border-bottom: 2px solid transparent;
+      }
+      .site-header nav a:hover {
+        border-bottom-color: var(--gold);
+      }
+      .hero {
+        background: var(--black);
+        color: var(--white);
+        border-bottom: 8px solid var(--red);
+        padding: 40px 0 44px;
+      }
+      .eyebrow {
+        margin: 0 0 6px;
+        font: italic 22px/1.3 var(--serif);
+        color: var(--gold);
       }
       h1 {
-        font-size: 22px;
-        margin: 0 0 4px;
+        margin: 0 0 14px;
+        font-size: clamp(1.9rem, 4.4vw, 3rem);
+        font-weight: 600;
+        line-height: 1.2;
+        text-wrap: balance;
       }
-      p.lead {
-        margin: 0 0 20px;
-        color: var(--muted);
-        max-width: 70ch;
+      .lead {
+        margin: 0;
+        max-width: 68ch;
+        font-size: 16px;
       }
-      p.foot {
-        margin: 20px 0 0;
-        font-size: 13px;
-        color: var(--muted);
-      }
-      p.foot a {
-        color: var(--accent);
+      main {
+        padding: 32px 0 48px;
       }
       .layout {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 300px;
-        gap: 20px;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 24px;
         align-items: start;
       }
-      @media (max-width: 760px) {
+      @media (max-width: 820px) {
         .layout {
           grid-template-columns: 1fr;
         }
       }
       .panel {
-        background: var(--surface);
+        background: var(--white);
         border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 16px;
+        border-top: 6px solid var(--red);
+        padding: 20px;
+      }
+      h2 {
+        margin: 0 0 14px;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.3;
       }
       canvas {
         display: block;
         width: 100%;
         aspect-ratio: 1;
-        border-radius: 6px;
+        border: 1px solid var(--line-soft);
       }
-      label {
+      label,
+      .label {
         display: block;
+        margin: 16px 0 5px;
         font-size: 13px;
-        color: var(--muted);
-        margin: 12px 0 4px;
-      }
-      label:first-child {
-        margin-top: 0;
+        font-weight: 600;
+        color: var(--black);
       }
       select,
       input[type="number"] {
         width: 100%;
-        padding: 7px 8px;
+        padding: 8px 10px;
         font: inherit;
-        color: inherit;
-        background: var(--page);
-        border: 1px solid var(--line);
-        border-radius: 6px;
+        color: var(--black);
+        background-color: var(--white);
+        border: 1px solid var(--black);
+        border-radius: 0;
+      }
+      select {
+        appearance: none;
+        padding-right: 48px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23b40a0a' d='M0 0h36v36H0z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.5' d='m11 15 7 7 7-7'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right center;
+        background-size: auto 100%;
       }
       .row {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 10px;
+        gap: 12px;
       }
       .check {
         display: flex;
         align-items: center;
         gap: 8px;
-        margin: 12px 0 0;
+        margin: 16px 0 0;
         font-size: 14px;
-        color: var(--ink);
+        font-weight: 400;
       }
-      button {
-        width: 100%;
-        margin-top: 16px;
-        padding: 9px;
-        font: inherit;
-        font-weight: 600;
-        color: #fff;
-        background: #1f5fbf;
-        border: 0;
-        border-radius: 6px;
+      .check input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--red);
+      }
+      .button {
+        display: inline-block;
+        padding: 11px 16px;
+        font: 600 15px/1.3 var(--sans);
+        text-align: center;
+        text-decoration: none;
+        color: var(--white);
+        background: var(--red);
+        border: 2px solid var(--red);
+        border-radius: 0;
         cursor: pointer;
+        transition:
+          background-color 0.2s,
+          color 0.2s,
+          border-color 0.2s;
       }
-      button:focus-visible,
-      select:focus-visible,
-      input:focus-visible {
-        outline: 2px solid var(--accent);
+      .button:hover {
+        background: var(--red-dark);
+        border-color: var(--red-dark);
+      }
+      .button.secondary {
+        padding: 8px 12px;
+        font-size: 14px;
+        color: var(--black);
+        background: var(--white);
+        border-color: var(--black);
+      }
+      .button.secondary:hover {
+        color: var(--white);
+        background: var(--black);
+      }
+      .button.wide {
+        width: 100%;
+        margin-top: 20px;
+      }
+      :is(a, button, select, input):focus-visible {
+        outline: 3px solid var(--blue);
         outline-offset: 2px;
+      }
+      .site-header a:focus-visible {
+        outline-color: var(--gold);
+      }
+      .csv {
+        margin-top: 16px;
+        padding: 14px;
+        background: var(--tint);
+        border-left: 4px solid var(--gold);
+      }
+      .csv .label {
+        margin-top: 0;
+      }
+      .csv .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .csv p {
+        margin: 10px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .csv p.status {
+        color: var(--black);
+        font-weight: 500;
+      }
+      .csv p.error,
+      #error {
+        color: var(--red);
+        font-weight: 500;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
       }
       dl {
         display: grid;
         grid-template-columns: 1fr auto;
-        gap: 6px 12px;
-        margin: 16px 0 0;
-        padding-top: 14px;
+        gap: 8px 12px;
+        margin: 20px 0 0;
+        padding-top: 16px;
         border-top: 1px solid var(--line);
         font-size: 14px;
       }
@@ -153,60 +274,114 @@
       dd {
         margin: 0;
         text-align: right;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
       .legend {
         display: flex;
         flex-wrap: wrap;
         gap: 6px 18px;
-        margin-top: 12px;
+        margin-top: 14px;
         font-size: 13px;
         color: var(--muted);
       }
       .legend span {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 7px;
       }
       .swatch {
-        width: 12px;
-        height: 12px;
-        border-radius: 3px;
-        background: rgb(var(--nonself) / 0.45);
+        width: 13px;
+        height: 13px;
+        background: rgb(var(--nonself) / 0.22);
+        border: 1px solid rgb(var(--nonself) / 0.4);
       }
       .dot {
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: var(--self);
+        background: var(--black);
+      }
+      .dot.hollow {
+        width: 8px;
+        height: 8px;
+        background: var(--white);
+        border: 1.5px solid var(--black);
       }
       .ring {
-        width: 12px;
-        height: 12px;
+        width: 13px;
+        height: 13px;
         border-radius: 50%;
-        border: 1.5px solid var(--detector);
+        border: 1.5px solid var(--gray);
       }
+      .diamond {
+        width: 9px;
+        height: 9px;
+        margin: 0 2px;
+        transform: rotate(45deg);
+        background: var(--gold);
+        border: 1.5px solid var(--black);
+      }
+      .diamond.hollow {
+        background: var(--white);
+      }
+      #extent,
       #summary {
-        margin: 12px 0 0;
+        margin: 10px 0 0;
         font-size: 13px;
         color: var(--muted);
       }
       #error {
         margin: 12px 0 0;
         font-size: 13px;
-        color: #c0392b;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .site-footer {
+        background: var(--red);
+        color: var(--white);
+        padding: 28px 0;
+        font-size: 14px;
+      }
+      .site-footer p {
+        margin: 0;
+      }
+      .site-footer a:hover {
+        text-decoration-color: transparent;
+      }
+      .site-footer a:focus-visible {
+        outline-color: var(--white);
       }
     </style>
   </head>
   <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="https://github.com/kishordgupta/nsa-od-js">nsa-od</a>
+        <nav aria-label="Project links">
+          <a href="https://kishordgupta.github.io/nsa-od-js/">Documentation</a>
+          <a href="https://www.npmjs.com/package/nsa-od">npm</a>
+          <a href="https://pypi.org/project/nsa-od/">PyPI</a>
+          <a href="https://github.com/kishordgupta/nsa-od-js">Source</a>
+        </nav>
+      </div>
+    </header>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Anomaly detection, trained on normal data only</p>
+        <h1>Negative selection in the browser</h1>
+        <p class="lead">
+          A detector is trained on normal ("self") samples only. It then flags the shaded region as
+          abnormal. Try the built-in data or upload a CSV file of your own. Everything runs in this
+          page with <code>nsa-od</code>; your data does not leave it.
+        </p>
+      </div>
+    </section>
     <main>
-      <h1>Negative selection in the browser</h1>
-      <p class="lead">
-        A detector is trained on normal ("self") samples only. It then flags the shaded region as
-        abnormal. Everything runs in this page with <code>nsa-od</code>; no data leaves it.
-      </p>
-      <div class="layout">
-        <div class="panel">
+      <div class="wrap layout">
+        <section class="panel" aria-labelledby="plot-title">
+          <h2 id="plot-title">What the detector flags</h2>
           <canvas
             id="plot"
             width="720"
@@ -214,22 +389,51 @@
             role="img"
             aria-label="Detector coverage"
           ></canvas>
+          <p id="extent"></p>
           <div class="legend">
             <span><i class="dot"></i>normal training sample</span>
+            <span id="held-legend" hidden><i class="dot hollow"></i>held-out normal sample</span>
+            <span id="caught-legend" hidden><i class="diamond"></i>outlier, flagged</span>
+            <span id="missed-legend" hidden><i class="diamond hollow"></i>outlier, missed</span>
             <span><i class="swatch"></i>flagged as abnormal</span>
             <span id="ring-legend"><i class="ring"></i>detector</span>
           </div>
-        </div>
-        <form class="panel" id="controls">
-          <label for="model">Detector</label>
+        </section>
+        <form class="panel" id="controls" aria-labelledby="controls-title">
+          <h2 id="controls-title">Settings</h2>
+          <label for="model" style="margin-top: 0">Detector</label>
           <select id="model"></select>
           <p id="summary"></p>
-          <label for="data">Normal data</label>
+          <label for="data">Data</label>
           <select id="data">
             <option value="moons">Two moons</option>
             <option value="clusters">Two clusters</option>
             <option value="ring">Ring</option>
+            <option value="csv" id="csv-option" hidden disabled>CSV file</option>
           </select>
+          <div class="csv">
+            <span class="label">Your own data</span>
+            <div class="buttons">
+              <button type="button" class="button secondary" id="upload">Upload CSV</button>
+              <button type="button" class="button secondary" id="load-sample">
+                Load the sample
+              </button>
+            </div>
+            <input
+              class="visually-hidden"
+              id="file"
+              type="file"
+              accept=".csv,.tsv,.txt,text/csv,text/plain"
+              tabindex="-1"
+              aria-label="CSV file"
+            />
+            <p id="csv-status" class="status" role="status" hidden></p>
+            <p>
+              Two numeric columns, plus an optional <code>label</code> column: 1 for outliers, 0 for
+              normal rows. The detector trains on the normal rows only.
+              <a href="sample.csv" download>Download the sample CSV</a>
+            </p>
+          </div>
           <div class="row">
             <div>
               <label for="detectors">Detectors (max)</label>
@@ -248,27 +452,36 @@
           <label class="check"
             ><input id="rings" type="checkbox" checked /> Draw the detectors</label
           >
-          <button type="submit">Fit</button>
+          <button type="submit" class="button wide">Fit</button>
           <p id="error" role="alert"></p>
           <dl>
             <dt>Detectors kept</dt>
             <dd id="count">–</dd>
             <dt>Time to fit</dt>
             <dd id="time">–</dd>
-            <dt>New normal data flagged</dt>
+            <dt id="alarms-label">New normal data flagged</dt>
             <dd id="alarms">–</dd>
+            <dt class="outlier-stat" hidden>Outliers flagged</dt>
+            <dd class="outlier-stat" id="caught" hidden>–</dd>
+            <dt class="auc-stat" hidden>ROC AUC</dt>
+            <dd class="auc-stat" id="auc" hidden>–</dd>
             <dt>Abnormal space covered</dt>
             <dd id="coverage">–</dd>
           </dl>
         </form>
       </div>
-      <p class="foot">
-        Running <span id="source">nsa-od</span>, loaded from
-        <a href="https://www.npmjs.com/package/nsa-od">npm</a>.
-        <a href="https://kishordgupta.github.io/nsa-od-js/">Documentation</a> ·
-        <a href="https://github.com/kishordgupta/nsa-od-js">Source</a>
-      </p>
     </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Running <span id="source">nsa-od</span>, loaded from
+          <a href="https://www.npmjs.com/package/nsa-od">npm</a>. Also in Python:
+          <a href="https://pypi.org/project/nsa-od/"><code>pip install nsa-od</code></a
+          >. <a href="https://kishordgupta.github.io/nsa-od-js/">Documentation</a> ·
+          <a href="https://github.com/kishordgupta/nsa-od-js">Source</a>
+        </p>
+      </div>
+    </footer>
     <script type="module">
       // The library comes from npm, through the unpkg CDN: always the latest
       // published version. `npm run demo` serves the local build instead.
@@ -285,8 +498,14 @@
       }
       const canvas = $("plot");
       const context = canvas.getContext("2d");
-      const VIEW = 2.6; // The plot shows [-VIEW, VIEW] on both axes.
       const GRID = 180; // 720 / 180: every cell is 4 x 4 canvas pixels.
+      const BUILT_IN_VIEW = { x0: -2.6, x1: 2.6, y0: -2.6, y1: 2.6 };
+      const MAX_ROWS = 2000; // Rows of each kind read from a CSV file.
+      const MIN_NORMAL = 10;
+      const HOLD_OUT_FROM = 40; // With this many normal rows, a quarter is held out.
+
+      /** The CSV file in use: { name, normal, outliers, columns, note }, or null. */
+      let csvData = null;
 
       // Detectors by family.
       const families = new Map();
@@ -302,67 +521,246 @@
         $("model").append(group);
       }
 
-      /** Normal samples, centered and sized to fit the plot. */
-      function normalData(kind, n, seed) {
+      /** Built-in normal samples as [x, y] pairs, centered and sized to fit the plot. */
+      function builtInData(kind, n, seed) {
         const rng = new nsa.RandomState(seed);
+        const points = [];
         if (kind === "moons") {
-          const points = nsa.makeMoons(n, { noise: 0.08, randomState: rng });
+          const moons = nsa.makeMoons(n, { noise: 0.08, randomState: rng });
           for (let i = 0; i < n; i++) {
-            points.set(i, 0, (points.get(i, 0) - 0.5) * 1.3);
-            points.set(i, 1, (points.get(i, 1) - 0.25) * 1.3);
+            points.push([(moons.get(i, 0) - 0.5) * 1.3, (moons.get(i, 1) - 0.25) * 1.3]);
           }
           return points;
         }
-        const points = new nsa.Matrix(n, 2);
         for (let i = 0; i < n; i++) {
           if (kind === "clusters") {
             const center = rng.randint(2) === 0 ? -1 : 1;
-            points.setRow(i, [center + rng.normal(0, 0.3), center + rng.normal(0, 0.3)]);
+            points.push([center + rng.normal(0, 0.3), center + rng.normal(0, 0.3)]);
           } else {
             const angle = rng.uniform(0, 2 * Math.PI);
             const radius = 1.3 + rng.normal(0, 0.08);
-            points.setRow(i, [radius * Math.cos(angle), radius * Math.sin(angle)]);
+            points.push([radius * Math.cos(angle), radius * Math.sin(angle)]);
           }
         }
         return points;
       }
 
-      const toPixel = (value) => ((value + VIEW) / (2 * VIEW)) * canvas.width;
+      const LABEL_COLUMNS = new Set([
+        "label",
+        "labels",
+        "outlier",
+        "outliers",
+        "is_outlier",
+        "anomaly",
+        "is_anomaly",
+        "class",
+        "target",
+        "y_true",
+      ]);
+      const OUTLIER_VALUES = new Set(["1", "true", "yes", "outlier", "anomaly", "abnormal"]);
+      const NORMAL_VALUES = new Set(["", "0", "false", "no", "normal", "inlier"]);
+
+      /**
+       * Reads a CSV file: two numeric columns and an optional label column.
+       * Returns the normal rows, the outliers and a note on what was read.
+       */
+      function parseCsv(text) {
+        const lines = text
+          .replace(/^﻿/, "")
+          .split(/\r?\n/)
+          .filter((line) => line.trim() !== "");
+        if (lines.length === 0) throw new Error("The file is empty.");
+        // The separator is the candidate that splits the first line most often.
+        const delimiter = [",", ";", "\t"]
+          .map((mark) => [mark, lines[0].split(mark).length])
+          .sort((a, b) => b[1] - a[1])[0][0];
+        const split = (line) =>
+          line.split(delimiter).map((cell) =>
+            cell
+              .trim()
+              .replace(/^"(.*)"$/, "$1")
+              .trim(),
+          );
+        const isNumber = (cell) => cell !== "" && Number.isFinite(Number(cell));
+        let rows = lines.map(split);
+        let header = null;
+        if (!rows[0].some(isNumber)) {
+          header = rows[0];
+          rows = rows.slice(1);
+        }
+        if (rows.length === 0) throw new Error("The file has a header but no rows.");
+        const width = rows[0].length;
+
+        let labelColumn = header ? header.findIndex((h) => LABEL_COLUMNS.has(h.toLowerCase())) : -1;
+        if (labelColumn < 0 && width === 3) {
+          // Without a named column, a third column of only 0 and 1 is the label.
+          const values = new Set(rows.map((row) => row[2]));
+          if (values.size === 2 && values.has("0") && values.has("1")) labelColumn = 2;
+        }
+        const features = [];
+        for (let j = 0; j < width && features.length < 2; j++) {
+          if (j !== labelColumn && isNumber(rows[0][j])) features.push(j);
+        }
+        if (features.length < 2) {
+          throw new Error("The file needs two numeric columns. Only numbers can be plotted.");
+        }
+
+        const normal = [];
+        const outliers = [];
+        let skipped = 0;
+        let cut = false;
+        rows.forEach((row, index) => {
+          const x = row[features[0]];
+          const y = row[features[1]];
+          if (!isNumber(x ?? "") || !isNumber(y ?? "")) {
+            skipped += 1;
+            return;
+          }
+          let outlier = false;
+          if (labelColumn >= 0) {
+            const value = (row[labelColumn] ?? "").toLowerCase().replace(/\.0+$/, "");
+            if (OUTLIER_VALUES.has(value)) outlier = true;
+            else if (!NORMAL_VALUES.has(value)) {
+              const line = index + (header ? 2 : 1);
+              throw new Error(
+                `Line ${line}: the label "${row[labelColumn]}" is not understood. ` +
+                  "Use 1 for outliers and 0 for normal rows.",
+              );
+            }
+          }
+          const target = outlier ? outliers : normal;
+          if (target.length < MAX_ROWS) target.push([Number(x), Number(y)]);
+          else cut = true;
+        });
+        if (normal.length < MIN_NORMAL) {
+          throw new Error(
+            `The file has ${normal.length} normal rows. ` +
+              `The detector needs at least ${MIN_NORMAL} to train on.`,
+          );
+        }
+        const columns = features.map((j, k) => (header ? header[j] : ["column 1", "column 2"][k]));
+        const parts = [
+          `${normal.length.toLocaleString("en-US")} normal rows`,
+          labelColumn >= 0
+            ? `${outliers.length.toLocaleString("en-US")} outliers`
+            : "no label column, so every row counts as normal",
+        ];
+        if (skipped > 0) {
+          parts.push(`${skipped} ${skipped === 1 ? "row" : "rows"} without two numbers skipped`);
+        }
+        if (cut) parts.push(`only the first ${MAX_ROWS.toLocaleString("en-US")} of each kind used`);
+        if (width - (labelColumn >= 0 ? 1 : 0) > 2) {
+          parts.push(`plotting ${columns[0]} and ${columns[1]}`);
+        }
+        return { normal, outliers, columns, note: parts.join("; ") };
+      }
+
+      function useCsv(name, text) {
+        const status = $("csv-status");
+        status.hidden = false;
+        try {
+          const parsed = parseCsv(text);
+          csvData = { name, ...parsed };
+          status.className = "status";
+          status.textContent = `${name}: ${parsed.note}.`;
+          const option = $("csv-option");
+          option.hidden = false;
+          option.disabled = false;
+          option.textContent = `CSV file: ${name}`;
+          $("data").value = "csv";
+          fit();
+        } catch (error) {
+          status.className = "error";
+          status.textContent = `${name} could not be used. ${error.message}`;
+        }
+      }
+
+      /** The plot's limits: the bounding box of the points, with a margin. */
+      function viewOf(points) {
+        const range = (k) => {
+          let low = Infinity;
+          let high = -Infinity;
+          for (const point of points) {
+            low = Math.min(low, point[k]);
+            high = Math.max(high, point[k]);
+          }
+          const margin = high > low ? 0.15 * (high - low) : 0.5;
+          return [low - margin, high + margin];
+        };
+        const [x0, x1] = range(0);
+        const [y0, y1] = range(1);
+        return { x0, x1, y0, y1 };
+      }
+
+      /**
+       * The data to fit: training rows, normal rows the detector does not see
+       * (to count false alarms), labelled outliers, and the plot's limits.
+       */
+      function currentData(kind, seed) {
+        if (kind !== "csv" || !csvData) {
+          const builtIn = kind === "csv" ? "moons" : kind;
+          return {
+            train: builtInData(builtIn, 300, seed),
+            fresh: builtInData(builtIn, 1000, seed + 1000),
+            heldOut: [],
+            outliers: [],
+            view: BUILT_IN_VIEW,
+            columns: null,
+          };
+        }
+        let train = csvData.normal;
+        let heldOut = [];
+        if (train.length >= HOLD_OUT_FROM) {
+          const order = new nsa.RandomState(seed).permutation(train.length);
+          const nHeld = Math.floor(train.length / 4);
+          heldOut = Array.from(order.subarray(0, nHeld), (i) => csvData.normal[i]);
+          train = Array.from(order.subarray(nHeld), (i) => csvData.normal[i]);
+        }
+        return {
+          train,
+          fresh: heldOut,
+          heldOut,
+          outliers: csvData.outliers,
+          view: viewOf([...csvData.normal, ...csvData.outliers]),
+          columns: csvData.columns,
+        };
+      }
+
       const css = (name) =>
         getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-      function draw(model, train, rule, rings) {
+      function draw(model, data, flagsOf, outlierFlags, rings) {
+        const { view } = data;
+        const toX = (value) => ((value - view.x0) / (view.x1 - view.x0)) * canvas.width;
+        const toY = (value) =>
+          canvas.height - ((value - view.y0) / (view.y1 - view.y0)) * canvas.height;
         // Shade every grid cell that the chosen rule flags.
         const cells = [];
         for (let row = 0; row < GRID; row++) {
           for (let column = 0; column < GRID; column++) {
             cells.push([
-              -VIEW + ((column + 0.5) / GRID) * 2 * VIEW,
-              VIEW - ((row + 0.5) / GRID) * 2 * VIEW,
+              view.x0 + ((column + 0.5) / GRID) * (view.x1 - view.x0),
+              view.y1 - ((row + 0.5) / GRID) * (view.y1 - view.y0),
             ]);
           }
         }
-        const flagged = rule === "native" ? model.isNonself(cells) : model.predict(cells);
-        context.fillStyle = css("--surface");
+        const flagged = flagsOf(cells);
+        context.fillStyle = css("--white");
         context.fillRect(0, 0, canvas.width, canvas.height);
-        context.fillStyle = `rgb(${css("--nonself")} / 0.45)`;
+        context.fillStyle = `rgb(${css("--nonself")} / 0.22)`;
         const size = canvas.width / GRID;
         for (let i = 0; i < cells.length; i++) {
           if (flagged[i]) {
-            context.fillRect(
-              (i % GRID) * size,
-              Math.floor(i / GRID) * size,
-              size + 0.5,
-              size + 0.5,
-            );
+            context.fillRect((i % GRID) * size, Math.floor(i / GRID) * size, size, size);
           }
         }
         // Spherical detectors live in scaled space, so they are ellipses here.
         const spheres =
           rings && model.detectorRadii && model.nFeaturesIn === 2 && model.detectors.cols === 2;
-        $("ring-legend").style.display = spheres ? "" : "none";
+        $("ring-legend").hidden = !spheres;
         if (spheres) {
-          context.strokeStyle = css("--detector");
+          context.strokeStyle = css("--gray");
+          context.globalAlpha = 0.75;
           context.lineWidth = 1.2;
           const { scale, min } = model.scaler;
           for (let j = 0; j < model.detectors.rows; j++) {
@@ -371,30 +769,60 @@
             const radius = model.detectorRadii[j];
             context.beginPath();
             context.ellipse(
-              toPixel(x),
-              canvas.height - toPixel(y),
-              ((radius / scale[0]) * canvas.width) / (2 * VIEW),
-              ((radius / scale[1]) * canvas.height) / (2 * VIEW),
+              toX(x),
+              toY(y),
+              ((radius / scale[0]) * canvas.width) / (view.x1 - view.x0),
+              ((radius / scale[1]) * canvas.height) / (view.y1 - view.y0),
               0,
               0,
               2 * Math.PI,
             );
             context.stroke();
           }
+          context.globalAlpha = 1;
         }
-        context.fillStyle = css("--self");
-        for (let i = 0; i < train.rows; i++) {
+        // Normal rows: training rows are solid, held-out rows are hollow.
+        context.fillStyle = css("--black");
+        for (const [x, y] of data.train) {
           context.beginPath();
-          context.arc(
-            toPixel(train.get(i, 0)),
-            canvas.height - toPixel(train.get(i, 1)),
-            2.6,
-            0,
-            2 * Math.PI,
-          );
+          context.arc(toX(x), toY(y), 2.6, 0, 2 * Math.PI);
           context.fill();
         }
+        context.strokeStyle = css("--black");
+        context.lineWidth = 1.3;
+        context.fillStyle = css("--white");
+        for (const [x, y] of data.heldOut) {
+          context.beginPath();
+          context.arc(toX(x), toY(y), 3, 0, 2 * Math.PI);
+          context.fill();
+          context.stroke();
+        }
+        // Outliers are diamonds: filled when flagged, hollow when missed.
+        context.lineWidth = 1.6;
+        data.outliers.forEach(([x, y], i) => {
+          const px = toX(x);
+          const py = toY(y);
+          const half = 7;
+          context.beginPath();
+          context.moveTo(px, py - half);
+          context.lineTo(px + half, py);
+          context.lineTo(px, py + half);
+          context.lineTo(px - half, py);
+          context.closePath();
+          context.fillStyle = outlierFlags[i] ? css("--gold") : css("--white");
+          context.fill();
+          context.stroke();
+        });
       }
+
+      const number = (value) =>
+        Math.abs(value) >= 1e6 || (value !== 0 && Math.abs(value) < 1e-3)
+          ? value.toExponential(2)
+          : String(Number(value.toPrecision(4)));
+      const percent = (part, whole) => `${((100 * part) / whole).toFixed(1)}%`;
+      const show = (selector, visible) => {
+        for (const element of document.querySelectorAll(selector)) element.hidden = !visible;
+      };
 
       function fit() {
         const name = $("model").value;
@@ -404,27 +832,59 @@
         const info = nsa.MODEL_INFO[name];
         $("summary").textContent = `${info.summary}.`;
         $("error").textContent = "";
-        const train = normalData(kind, 300, seed);
-        const fresh = normalData(kind, 1000, seed + 1000);
+        const data = currentData(kind, seed);
+        const fromCsv = data.columns !== null;
+        const hasOutliers = data.outliers.length > 0;
+        const canScore = hasOutliers && data.heldOut.length > 0;
+        $("alarms-label").textContent = fromCsv
+          ? "Held-out normal rows flagged"
+          : "New normal data flagged";
+        $("held-legend").hidden = data.heldOut.length === 0;
+        show(".outlier-stat", hasOutliers);
+        show(".auc-stat", canScore);
+        $("extent").textContent = fromCsv
+          ? `Across: ${data.columns[0]}, ${number(data.view.x0)} to ${number(data.view.x1)}. ` +
+            `Up: ${data.columns[1]}, ${number(data.view.y0)} to ${number(data.view.y1)}.`
+          : "";
         try {
           const model = nsa.buildModel(name, {
             nDetectors: Math.max(1, Number($("detectors").value) || 128),
             randomState: seed,
           });
           const start = performance.now();
-          model.fit(train);
+          model.fit(data.train);
           const elapsed = performance.now() - start;
-          const flags =
-            rule === "native" ? model.isNonself(fresh) : Array.from(model.predict(fresh));
-          draw(model, train, rule, $("rings").checked);
+          const flagsOf = (points) => {
+            if (points.length === 0) return [];
+            return rule === "native" ? model.isNonself(points) : Array.from(model.predict(points));
+          };
+          const outlierFlags = flagsOf(data.outliers);
+          const caught = outlierFlags.filter(Boolean).length;
+          draw(model, data, flagsOf, outlierFlags, $("rings").checked);
+          $("caught-legend").hidden = caught === 0;
+          $("missed-legend").hidden = caught === data.outliers.length;
           $("count").textContent = model.detectorCount ?? "n/a";
           $("time").textContent = `${elapsed.toFixed(0)} ms`;
+          const alarms = flagsOf(data.fresh);
           $("alarms").textContent =
-            `${((100 * flags.filter(Boolean).length) / flags.length).toFixed(1)}%`;
+            alarms.length > 0
+              ? percent(alarms.filter(Boolean).length, alarms.length)
+              : "too few rows";
+          if (hasOutliers) {
+            $("caught").textContent =
+              `${caught} of ${data.outliers.length} (${percent(caught, data.outliers.length)})`;
+          }
+          if (canScore) {
+            const scores = model.decisionFunction([...data.heldOut, ...data.outliers]);
+            const truth = [...data.heldOut.map(() => 0), ...data.outliers.map(() => 1)];
+            $("auc").textContent = nsa.rocAuc(truth, scores).toFixed(3);
+          }
           $("coverage").textContent = `${(100 * nsa.estimateCoverage(model, 4096, 0)).toFixed(0)}%`;
         } catch (error) {
           $("error").textContent = error.message;
-          for (const id of ["count", "time", "alarms", "coverage"]) $(id).textContent = "–";
+          for (const id of ["count", "time", "alarms", "caught", "auc", "coverage"]) {
+            $(id).textContent = "–";
+          }
         }
       }
 
@@ -433,7 +893,26 @@
         fit();
       });
       for (const id of ["model", "data", "rule", "rings"]) $(id).addEventListener("change", fit);
-      matchMedia("(prefers-color-scheme: dark)").addEventListener("change", fit);
+
+      $("upload").addEventListener("click", () => $("file").click());
+      $("file").addEventListener("change", async (event) => {
+        const [file] = event.target.files;
+        if (!file) return;
+        useCsv(file.name, await file.text());
+        event.target.value = ""; // So that the same file can be chosen again.
+      });
+      $("load-sample").addEventListener("click", async () => {
+        try {
+          const response = await fetch("sample.csv");
+          if (!response.ok) throw new Error(`The server answered ${response.status}.`);
+          useCsv("sample.csv", await response.text());
+        } catch (error) {
+          const status = $("csv-status");
+          status.hidden = false;
+          status.className = "error";
+          status.textContent = `The sample could not be loaded. ${error.message}`;
+        }
+      });
       fit();
     </script>
   </body>

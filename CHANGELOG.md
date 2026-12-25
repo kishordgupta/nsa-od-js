@@ -2,6 +2,14 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Changed
+
+- The [demo page](https://kishordgupta.github.io/nsa-od-js/demo/) reads a CSV
+  file, marks its labelled outliers as flagged or missed, and comes with a
+  sample file. It has a new look. The library itself is unchanged.
+
 ## 0.1.1 (2026-12-22)
 
 No changes to the library. This is the first version published by the

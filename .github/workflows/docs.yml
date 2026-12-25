@@ -30,7 +30,7 @@ jobs:
       - name: Add the browser demo
         run: |
           mkdir docs/api/demo
-          cp examples/browser/index.html docs/api/demo/
+          cp examples/browser/index.html examples/browser/sample.csv docs/api/demo/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs/api

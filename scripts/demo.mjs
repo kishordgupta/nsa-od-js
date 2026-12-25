@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 const folder = new URL("../examples/browser/", import.meta.url);
 copyFileSync(new URL("../dist/index.js", import.meta.url), new URL("nsa-od.js", folder));
 
-const types = { ".html": "text/html", ".js": "text/javascript" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".csv": "text/csv" };
 const port = Number(process.env.PORT) || 4173;
 createServer((request, response) => {
   const path = request.url === "/" ? "index.html" : request.url.slice(1).split("?")[0];

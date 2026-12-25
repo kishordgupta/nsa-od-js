@@ -95,7 +95,7 @@ const restored = loadModel(text); // same class, same scores
 </script>
 ```
 
-The [demo page](https://kishordgupta.github.io/nsa-od-js/demo/) draws what each detector flags, using the package from npm. `npm run demo` serves it from a checkout with the local build.
+The [demo page](https://kishordgupta.github.io/nsa-od-js/demo/) draws what each detector flags, using the package from npm. It has built-in data, and it reads a CSV file of your own: two numeric columns and an optional `label` column that marks outliers with 1. A [sample file](https://kishordgupta.github.io/nsa-od-js/demo/sample.csv) with 300 normal rows and 30 outliers is one click away. `npm run demo` serves the page from a checkout with the local build.
 
 ## Which detector?
 
