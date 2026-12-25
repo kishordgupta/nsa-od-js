@@ -1,6 +1,6 @@
 {
   "name": "nsa-od",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Negative selection algorithms for anomaly detection in JavaScript and TypeScript, with a scikit-learn / PyOD-style API.",
   "keywords": [
     "anomaly detection",

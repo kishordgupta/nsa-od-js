@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: If you use this software, please cite the review it is based on.
 title: nsa-od (JavaScript)
-version: 0.1.1
+version: 0.1.2
 license: BSD-2-Clause
 repository-code: https://github.com/kishordgupta/nsa-od-js
 authors:
